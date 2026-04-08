@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RC Internal Medicine — Oral Exam Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title">
+        <span class="header-icon">🩺</span>
+        <div>
+          <h1>Internal Medicine Oral Exam</h1>
+          <p>Royal College of Physicians and Surgeons of Canada — Practice Simulator</p>
+        </div>
+      </div>
+      <button class="btn-ghost" id="editPromptBtn" title="Edit prompt template">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit Prompt Template
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- Left: Topic Selector -->
+    <section class="panel panel-left">
+      <div class="panel-header">
+        <h2>Select a Subspecialty</h2>
+        <button class="btn-random" id="randomBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+          Random
+        </button>
+      </div>
+      <p class="panel-subtext">Selecting a subspecialty will start a random scenario from that category. The specific topic is never revealed.</p>
+
+      <!-- Subspecialty list -->
+      <div class="scenario-list" id="subspecialtyList"></div>
+    </section>
+
+    <!-- Right: Prompt Builder -->
+    <section class="panel panel-right">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <h3>No scenario selected</h3>
+        <p>Choose a subspecialty from the list or click <strong>Random</strong> to get a completely anonymous scenario.</p>
+      </div>
+
+      <div id="promptPanel" class="prompt-panel hidden">
+        <!-- Scenario info -->
+        <div class="scenario-info">
+          <span class="badge" id="selectedBadge"></span>
+          <h2 id="selectedTitle"></h2>
+          <p class="scenario-hint">Your prompt is ready. Copy it and paste it into your preferred AI assistant (e.g. Claude, ChatGPT). The specific scenario is kept hidden.</p>
+        </div>
+
+        <!-- Secret prompt box -->
+        <div class="secret-prompt-wrap">
+          <div class="secret-prompt-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Prompt contents hidden</span>
+            <button class="btn-peek" id="peekBtn" title="Reveal prompt">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Peek
+            </button>
+          </div>
+          <div class="secret-prompt-body" id="promptBody">
+            <div class="prompt-mask" id="promptMask">
+              <div class="mask-lines">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p class="mask-text">Prompt hidden — click Copy to use it</p>
+            </div>
+            <pre id="promptText" class="prompt-text hidden"></pre>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="action-row">
+          <button class="btn-copy" id="copyBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copyBtnText">Copy Prompt to Clipboard</span>
+          </button>
+          <button class="btn-clear" id="clearBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Clear
+          </button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Prompt Modal -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Prompt Template</h3>
+        <button class="modal-close" id="modalClose">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="modal-hint">
+        Use <code>[INSERT YOUR SCENARIO SEED HERE]</code> as the placeholder — the selected scenario will be injected there automatically.
+      </p>
+      <textarea class="modal-textarea" id="templateEditor" spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="resetTemplate">Reset to default</button>
+        <div>
+          <button class="btn-ghost" id="cancelModal">Cancel</button>
+          <button class="btn-primary" id="saveTemplate">Save Template</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
